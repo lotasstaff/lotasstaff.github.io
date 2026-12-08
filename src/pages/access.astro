@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import site from '../data/site.json';
 ---
 <Layout
   title="アクセス 神戸市北区 　朝日自動車サービス"
@@ -14,6 +15,7 @@ import Layout from '../layouts/Layout.astro';
 <dl>
 <div><dt>営業時間</dt><dd>午前 9:00〜12:00 ／ 午後 13:00〜17:00</dd></div>
 <div><dt>定休日</dt><dd>毎週木曜</dd></div>
+{site.holiday && <div><dt>年末年始休業</dt><dd>{site.holiday}</dd></div>}
 </dl>
 <p class="link"><a href="/company.html">詳しい店舗情報</a></p>
 </section>

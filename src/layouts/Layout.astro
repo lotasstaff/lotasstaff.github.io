@@ -95,6 +95,7 @@ const footerNav = nav.filter((c) => !c.children.length && c.href !== 'index.html
             {site.hours.map((h) => <dd>{h.label} {h.value}</dd>)}
             <dt>定休日</dt>
             <dd>{site.closed}</dd>
+            {site.holiday && <><dt>年末年始休業</dt><dd>{site.holiday}</dd></>}
           </dl>
           {site.notice && <p class="side-notice">{site.notice}</p>}
         </section>

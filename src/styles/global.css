@@ -121,9 +121,9 @@ main .access-hours h2, main .store-card h2 { margin: 0 0 18px; padding: 16px 24p
 main .access-hours h2::after, main .store-card h2::after { display: none; }
 main .access-hours h2 span, main .store-card h2 span { margin-left: .9em; font-size: .85rem; font-weight: 400; opacity: .85; }
 .access-hours dl { margin: 0 24px; }
-.access-hours dl div { display: flex; gap: 1em; padding: 8px 0; border-bottom: 1px dotted var(--c-line); }
-.access-hours dt { flex: 0 0 5.5em; font-weight: 700; }
-.access-hours dd { margin: 0; }
+.access-hours dl div { display: flex; flex-wrap: wrap; gap: 0 1em; padding: 8px 0; border-bottom: 1px dotted var(--c-line); }
+.access-hours dt { flex: 0 0 6.5em; font-weight: 700; }
+.access-hours dd { flex: 1 1 8em; margin: 0; }
 .access-hours .link { margin: 12px 24px 0; }
 .store-tel { margin: 0 24px 16px; }
 .tel-btn { font-size: 1.4rem; padding: 10px 28px; }
