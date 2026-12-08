@@ -14,7 +14,7 @@ import sys
 import budoux
 from bs4 import BeautifulSoup, NavigableString
 
-INLINE = {'a', 'strong', 'b', 'span', 'em', 'i', 'u', 'small', 'mark', 'sup', 'sub', 'label', 'font'}
+INLINE = {'a', 'strong', 'b', 'span', 'em', 'i', 'u', 'small', 'mark', 'sup', 'sub', 'label', 'font', 'del', 's', 'ins'}
 # 行頭に来てはいけない文字 / 行末に来てはいけない文字(この境目には <wbr> を入れない)
 NO_START = set('。、，．・）」』】〕〉》！？!?:;)]}ゃゅょっぁぃぅぇぉゎャュョッァィゥェォヮー々〜～…‥')
 NO_END = set('（「『【〔〈《([{')
@@ -22,6 +22,8 @@ DIST = os.path.join(os.path.dirname(__file__), '..', 'dist')
 SKIP_PARENTS = {'script', 'style', 'noscript', 'textarea', 'iframe', 'title', 'head', 'code', 'pre'}
 CJK = re.compile(r'[぀-ヿ㐀-鿿]')   # ひらがな・カタカナ・漢字
 parser = budoux.load_default_japanese_parser()
+# 境目スコアの初期値。budoux 0.7 系は _base_score、0.10 以降は _total_score(初期値 = -_total_score/2 と同じ尺度)
+BASE_SCORE = parser._base_score if hasattr(parser, '_base_score') else -parser._total_score / 2
 WIDE = re.compile(r'[぀-ヿ㐀-鿿＀-￯　-〿]')
 MAX_EM = 9   # 1つの文節の、改行できない長さの上限(全角文字の幅を1とする)。これより長い文節だけ、さらに細かく分ける
 
@@ -37,7 +39,7 @@ def boundary_scores(sentence):
     n = len(sentence)
     scores = {}
     for i in range(1, n):
-        score = parser._base_score
+        score = BASE_SCORE
         if i > 2: score += uw1.get(sentence[i - 3], 0)
         if i > 1: score += uw2.get(sentence[i - 2], 0)
         score += uw3.get(sentence[i - 1], 0)
@@ -96,7 +98,7 @@ def _edge_char(node, first):
 
 
 def _safe(left, right):
-    return left is not None and right is not None and left not in NO_END and right not in NO_START and CJK.search(left + right) is not None
+    return left is not None and right is not None and left not in NO_END and right not in NO_START and WIDE.search(left + right) is not None   # 」（ など全角記号どうしの境目も対象
 
 
 def add_inline_boundaries(soup, body):
@@ -147,6 +149,9 @@ def process(path):
         for i, ph in enumerate(phrases):
             if i:
                 new.append(soup.new_tag('wbr'))
+                # 文節の頭の全角空白の直後では改行させない(行末に残った全角空白が、枠の外へはみ出すため)。改行は空白の前の印で行う
+                if len(ph) > 1 and ph[0] == '\u3000' and ph[1] != '\u3000':
+                    ph = ph[0] + '\u2060' + ph[1:]
             new.append(NavigableString(ph))
         node.replace_with(*new)
         nodes += 1
